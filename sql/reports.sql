@@ -39,6 +39,8 @@ FROM fingerprints AS f
 JOIN occurrences AS o ON f.print_id = o.print_id
 WHERE o.hour >= CURRENT_DATE - 1
     AND o.hour < CURRENT_DATE
-    AND f.print_id NOT IN (
-        SELECT print_id FROM occurrences WHERE hour >= CURRENT_DATE)
+    AND NOT EXISTS (
+        SELECT 1 FROM occurrences AS t
+        WHERE t.print_id = f.print_id
+            AND t.hour >= CURRENT_DATE)
 GROUP BY f.container, f.pattern;
